@@ -1,0 +1,51 @@
+/*
+ * Network core of the modulo dev board, using the memory layout of the
+ * nrf5340-uf2-bootloader specification (section 2.2).
+ *
+ * No pins are assigned to the net core; all GPIOs stay with the app core.
+ * Note: Zephyr's open source BLE controller (BT_LL_SW_SPLIT) needs TIMER0
+ * and RTC0 for itself, so do not enable them here.
+ */
+
+/dts-v1/;
+#include <nordic/nrf5340_cpunet_qkaa.dtsi>
+
+/ {
+	model = "modulo dev board Network";
+	compatible = "biacco42,modulo-dev-board-nrf5340-cpunet";
+
+	chosen {
+		zephyr,bt-hci-ipc = &ipc0;
+		zephyr,sram = &sram1;
+		zephyr,flash = &flash1;
+		zephyr,code-partition = &code_partition;
+	};
+
+	aliases {
+		watchdog0 = &wdt0;
+	};
+};
+
+&flash1 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		/* Net core bootloader (NBL). */
+		boot_partition: partition@0 {
+			label = "nbl";
+			reg = <0x00000000 0x00004000>;
+			read-only;
+		};
+
+		/* Net application, e.g. the BLE controller (hci_ipc). */
+		code_partition: partition@4000 {
+			label = "net-app";
+			reg = <0x00004000 0x0003c000>;
+		};
+	};
+};
+
+/* Same IPC shared memory as the app core. */
+#include <common/nordic/nrf5340_shared_sram_partition.dtsi>

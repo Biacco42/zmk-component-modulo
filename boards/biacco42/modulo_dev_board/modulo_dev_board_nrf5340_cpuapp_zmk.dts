@@ -1,0 +1,43 @@
+/*
+ * Application core, ZMK variant.
+ *
+ * ZMK's &bootloader writes 0x57 to GPREGRET[0] (Zephyr's gpregret1) and
+ * soft-resets. The ABL accepts this value (bootloader spec, section 5),
+ * which is the same value the Adafruit nRF52 bootloader uses.
+ */
+
+/dts-v1/;
+#include <nordic/nrf5340_cpuapp_qkaa.dtsi>
+#include "modulo_dev_board_nrf5340_cpuapp_common.dtsi"
+
+/ {
+	model = "modulo dev board Application";
+	compatible = "biacco42,modulo-dev-board-nrf5340-cpuapp";
+
+	chosen {
+		zephyr,boot-mode = &boot_retention;
+		zmk,magic-boot-mode = &abl_boot_retention;
+	};
+
+	magic_mapper {
+		compatible = "zmk,bootmode-to-magic-mapper";
+		status = "okay";
+
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_retention: retention@0 {
+			compatible = "zephyr,retention";
+			status = "okay";
+			reg = <0x0 0x1>;
+		};
+	};
+};
+
+&gpregret1 {
+	abl_boot_retention: retention@0 {
+		compatible = "zephyr,retention";
+		status = "okay";
+		reg = <0x0 0x1>;
+	};
+};

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  GPIO pins on one edge of the modulo interconnect: the castellated edge pads
+  of the modulo dev board (Rev 0.3, 40.64 x 17.78 mm).
+
+  There is one nexus node per edge, and the parent pin number is the pad
+  number on that edge, as named in the board's user guide:
+
+    modulo_l  left edge, L1-L5 from top to bottom
+    modulo_b  bottom edge, B1-B15 from left to right
+    modulo_r  right edge, R1-R6 from top to bottom
+
+  For example, pad B2 is <&modulo_b 2 GPIO_ACTIVE_HIGH>. Pads without a GPIO
+  (RESET, GND, 3V3, BAT+) are not mapped.
+
+compatible: "biacco42,modulo-pads"
+
+include: [gpio-nexus.yaml, base.yaml]
