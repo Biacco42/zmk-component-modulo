@@ -13,9 +13,10 @@ modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://z
 ├── boards/
 │   ├── biacco42/modulo_dev_board/   # ボード定義
 │   └── interconnects/modulo/        # 外周パッド（インターコネクト）の説明（ZMK のメタデータ）
-├── dts/bindings/                    # 外周パッドの GPIO ネクサスノードのバインディング
+├── drivers/sensor/modulo_battery/   # 電池の計測とカットオフ
+├── dts/bindings/                    # 外周パッドのネクサスノードと電池のバインディング
 ├── scripts/build-uf2.sh             # ZMK と BLE コントローラをビルドして 1 つの UF2 にまとめる
-├── tests/                           # 動作確認用のシールド（キーボードには使わない）
+├── tests/                           # 動作確認用のシールドと、電池の計算のテスト（キーボードには使わない）
 └── zephyr/module.yml
 ```
 
@@ -28,7 +29,7 @@ modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://z
 | `modulo_dev_board/nrf5340/cpunet` | net core（BLE コントローラ `hci_ipc`） |
 
 - リビジョンは `0.3.0` だけで、省略するとこれになります（`modulo_dev_board@0.3.0/...` とも書けます）。
-- ボード定義に入っているのは、基板に載っているもの（レギュレータ、32.768 kHz 水晶、USB、RGB LED）だけです。キーマトリクスなどはキーボードごとのシールドに書きます。
+- ボード定義に入っているのは、基板に載っているもの（レギュレータ、32.768 kHz 水晶、USB、RGB LED、電池の計測）だけです。キーマトリクスなどはキーボードごとのシールドに書きます。
 
 ## 外周パッドの指定
 
@@ -63,6 +64,44 @@ CONFIG_ZMK_RGB_UNDERGLOW=y
 ```
 
 LED の電源は 3V3 に直結なので、外部電源の制御（`ext-power`）はありません。ボード定義で `CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n` にしてあります。
+
+## 電池
+
+基板の電池の計測回路（VBAT の 1/2 を P0.25/AIN4 に入力し、P1.04 で分圧回路を ON/OFF）を読むドライバ `modulo_battery` が入っています。基板には過放電の保護回路がないので、このドライバが電池の **カットオフ**（System OFF）を行います。
+
+電池ホルダーのあるキーボードでは、シールドに電池全体（直列の合計）の電圧を 2 つ書きます。電池が何本かはキーボードで決まるので、自動では判定しません。
+
+```dts
+&modulo_battery {
+	full-millivolt = <3000>;    /* 100 %（2 本: 1 本あたり 1.5 V） */
+	cutoff-millivolt = <2000>;  /* 0 %、これを下回ると電源を切る（1 本あたり 1.0 V） */
+};
+```
+
+| 電池 | `full-millivolt` | `cutoff-millivolt` |
+|---|---|---|
+| 単3形 1 本（NiMH・アルカリ） | 1500 | 1000 |
+| 単3形 2 本直列（NiMH・アルカリ） | 3000 | 2000 |
+
+- 残量は、`cutoff-millivolt` を 0 %、`full-millivolt` を 100 % として直線で計算します（簡易的な値です）。ZMK の電池残量の報告（BLE の Battery Service）にそのまま使われます。
+- 電圧は 60 秒ごとに測ります。分圧回路を ON にしてから 60 ms 待って測るので、キー入力の処理を止めることはありません。
+- `cutoff-millivolt` を下回る値が 3 回続くと、電源を切ります（System OFF）。低いあいだは 10 秒ごとに測り直します。USB をつないでいるあいだは切りません。
+- 起動時にも最初に測り、電池が `cutoff-millivolt` を下回っていれば、すぐに電源を切ります（キー入力などで起きたときも同じ）。起動時に切った場合は、リセット、USB の接続、電池の交換でしか起動しません。
+- System OFF のあいだも昇圧回路は動いたままなので、数 µA 流れ続けます。カットオフしたら電池を外すか交換してください。
+- ZMK の soft off（`CONFIG_ZMK_PM_SOFT_OFF`）を使っている場合、動作中のカットオフはそれを使って各デバイスを止めてから電源を切ります。
+
+電池ホルダーのないキーボードは何も書かなくてかまいません。電池がないと VBAT はほぼ 0 V になり、0.5 V 未満は「電池なし（USB 給電）」として、残量は 100 % と報告し、カットオフもしません。
+
+**電池がつながっているのに電圧が書かれていない場合は設定ミスとして扱い、残量を 0 % と報告して、USB をつないでいなければ電源を切ります**（電池では動きません）。片方の電圧だけを書いた場合は、ビルドエラーになります。
+
+設定（`Kconfig`）:
+
+| 設定 | 既定 | 内容 |
+|---|---|---|
+| `CONFIG_MODULO_BATTERY_INTERVAL_SEC` | 60 | 測る間隔（秒） |
+| `CONFIG_MODULO_BATTERY_CUTOFF` | y | カットオフする。試験のとき以外は無効にしないでください |
+| `CONFIG_MODULO_BATTERY_CUTOFF_CONFIRMATIONS` | 3 | 何回続けて下回ったら切るか |
+| `CONFIG_MODULO_BATTERY_CUTOFF_RECHECK_SEC` | 10 | 低いあいだに測り直す間隔（秒） |
 
 ## 使い方
 
@@ -116,13 +155,15 @@ scripts/build-uf2.sh -s modulo_test_2x2 -m tests
 ```sh
 cd /workspaces/zmk
 west build -b modulo_dev_board/nrf5340/cpuapp -S cdc-acm-console zephyr/samples/hello_world -- \
-  -DBOARD_ROOT=/workspaces/zmk-modules/zmk-component-modulo
+  -DZEPHYR_EXTRA_MODULES=/workspaces/zmk-modules/zmk-component-modulo
 west flash -r uf2   # MODULOBOOT ドライブにコピー（Board-ID で基板を選ぶ）
 ```
 
+`BOARD_ROOT` ではなくモジュールとして追加してください。ボード定義だけを使うと、電池のドライバが入らず、カットオフが行われません。Zephyr のサンプルでも、電池で動かす場合は電池のノードに電圧を書く必要があります（書かないと、電池では起動しません）。
+
 ## まだできないこと
 
-- **電池の計測とカットオフ**: ZMK の電池ドライバは分圧回路を ON にしてから 10 ms しか待ちませんが、この基板は約 60 ms 必要です。専用のドライバを用意するまで、電池残量の報告は無効にしてあります（`CONFIG_ZMK_BATTERY_REPORTING=n`）。過放電を防ぐカットオフも未実装なので、乾電池で長時間使わないでください。
+- **電池の実機での確認**: 計測の値、カットオフ、カットオフ後の起動のしかた（キー入力や USB の接続で起きるか）は、Rev 0.3 の実機でまだ確かめていません。電池 1 本で残量が減ったときに LED を暗くする処理もありません。
 - **GitHub Actions でのビルド**: ZMK 標準のワークフローは ZMK だけの UF2 しか作らないので、`hci_ipc` をまとめるワークフローを用意する予定です。今はローカルの dev container でビルドします。
 - ビルドすると ZMK 本体から `warning: Deprecated symbol KSCAN is enabled.` が出ますが、ZMK の `main` で共通の警告で、このボード定義のものではありません。
 

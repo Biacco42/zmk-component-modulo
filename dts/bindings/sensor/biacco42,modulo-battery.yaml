@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Battery monitor of the modulo dev board.
+
+  The battery voltage (VBAT, after the reverse polarity FET) goes through a
+  voltage divider to an ADC input. The low side of the divider is switched
+  by a GPIO, so that it draws no current between measurements; after it is
+  switched on, the smoothing capacitor needs time to charge before the
+  reading is valid.
+
+  The board defines this node, enabled. A shield whose keyboard has a
+  battery holder gives the voltages of the whole battery (all cells in
+  series), since only the keyboard knows how many cells it takes. For
+  example, two AA cells:
+
+    &modulo_battery {
+        full-millivolt = <3000>;
+        cutoff-millivolt = <2000>;
+    };
+
+  The reported level goes linearly from 0 % at cutoff-millivolt to 100 % at
+  full-millivolt. Below cutoff-millivolt the board powers off (System OFF),
+  unless USB is connected.
+
+  A reading below 500 mV means that no battery is fitted (the board runs
+  from USB): it is reported as 100 % and never cuts off. A keyboard without
+  a battery holder therefore sets nothing. If a battery is fitted but the
+  voltages are not set, the board treats it as a configuration error: it
+  reports 0 % and powers off unless USB is connected.
+
+compatible: "biacco42,modulo-battery"
+
+include: base.yaml
+
+properties:
+  io-channels:
+    required: true
+    description: ADC channel that reads the divider output.
+
+  power-gpios:
+    type: phandle-array
+    required: true
+    description: GPIO that switches the divider on (active state).
+
+  output-ohms:
+    type: int
+    required: true
+    description: Resistance between the ADC input and ground.
+
+  full-ohms:
+    type: int
+    required: true
+    description: Total resistance of the divider.
+
+  power-on-delay-ms:
+    type: int
+    default: 60
+    description: |
+      Time from switching the divider on to the reading. The modulo dev
+      board needs about 60 ms (2.2 MOhm || 2.2 MOhm with 10 nF).
+
+  full-millivolt:
+    type: int
+    description: |
+      Battery voltage reported as 100 %, e.g. 1500 mV per cell. Set together
+      with cutoff-millivolt.
+
+  cutoff-millivolt:
+    type: int
+    description: |
+      Battery voltage reported as 0 %. Below it, the board powers off to
+      protect the cells, e.g. 1000 mV per NiMH or alkaline cell. Set
+      together with full-millivolt.
