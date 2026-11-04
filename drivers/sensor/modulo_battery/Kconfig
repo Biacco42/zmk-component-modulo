@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config MODULO_BATTERY
+	bool "modulo dev board battery monitor and cutoff"
+	default y
+	depends on DT_HAS_BIACCO42_MODULO_BATTERY_ENABLED
+	select ADC
+	select GPIO
+	select SENSOR
+	help
+	  Measures the battery of the modulo dev board through its switched
+	  voltage divider, reports the level as a sensor (for ZMK's battery
+	  reporting) and powers the board off when the battery is empty.
+
+if MODULO_BATTERY
+
+config MODULO_BATTERY_INTERVAL_SEC
+	int "Seconds between battery measurements"
+	default 60
+
+config MODULO_BATTERY_CUTOFF
+	bool "Power off (System OFF) when the battery is below its cutoff voltage"
+	default y
+	select POWEROFF
+	help
+	  The board has no over-discharge protection in hardware: without
+	  this, the boost converter keeps draining the cells down to about
+	  0.5 V. Only disable it for testing.
+
+if MODULO_BATTERY_CUTOFF
+
+config MODULO_BATTERY_CUTOFF_CONFIRMATIONS
+	int "Readings in a row below the cutoff before powering off"
+	default 3
+	range 1 10
+	help
+	  Guards against a single low reading, e.g. while the radio or an LED
+	  draws a burst of current.
+
+config MODULO_BATTERY_CUTOFF_RECHECK_SEC
+	int "Seconds between measurements while the battery reads low"
+	default 10
+
+endif # MODULO_BATTERY_CUTOFF
+
+endif # MODULO_BATTERY

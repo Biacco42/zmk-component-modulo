@@ -4,7 +4,7 @@
  * specification (section 2).
  *
  * Only what is on the board itself is described here: the regulators, the
- * 32.768 kHz crystal, USB and the WS2812B RGB LED. Key matrices and other
+ * 32.768 kHz crystal, USB, the WS2812B RGB LED and the battery monitor. Key matrices and other
  * keyboard parts belong in shields, which use the edge pads through the
  * modulo_l / modulo_b / modulo_r nexus nodes (modulo_dev_board_pads.dtsi).
  *
@@ -13,6 +13,8 @@
  */
 
 #include <dt-bindings/led/led.h>
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/adc/nrf-saadc.h>
 #include "modulo_dev_board-pinctrl.dtsi"
 #include "modulo_dev_board_pads.dtsi"
 
@@ -27,6 +29,25 @@
 	aliases {
 		led-strip = &onboard_rgb;
 		watchdog0 = &wdt0;
+	};
+
+	/*
+	 * VBAT (after the reverse polarity FET) -> R12 2.2 MOhm -> P0.25/AIN4
+	 * (10 nF to ground) -> R13 2.2 MOhm -> N-MOSFET to ground, gate on
+	 * P1.04 (1 MOhm pull-down, so the divider is off unless driven high).
+	 *
+	 * A shield whose keyboard has a battery holder sets full-millivolt and
+	 * cutoff-millivolt for its number of cells (see the
+	 * biacco42,modulo-battery binding). Without a battery, VBAT reads about
+	 * 0 V and the board runs from USB.
+	 */
+	modulo_battery: battery {
+		compatible = "biacco42,modulo-battery";
+		io-channels = <&adc 7>;
+		power-gpios = <&gpio1 4 GPIO_ACTIVE_HIGH>;
+		output-ohms = <2200000>;
+		full-ohms = <(2200000 + 2200000)>;
+		power-on-delay-ms = <60>;
 	};
 
 	reserved-memory {
@@ -62,6 +83,29 @@
 &lfxo {
 	load-capacitors = "internal";
 	load-capacitance-picofarad = <7>;
+};
+
+/*
+ * The battery divider on AIN4. The source impedance is high (about
+ * 1.1 MOhm); the 10 nF capacitor supplies the charge for a 40 us
+ * acquisition. 1/6 gain with the 0.6 V reference covers up to 3.6 V at the
+ * input; the divider gives at most about 1.6 V. Channel 7 is used so that
+ * shields can number their own channels from 0.
+ */
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@7 {
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+		zephyr,input-positive = <NRF_SAADC_AIN4>;
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <2>;
+	};
 };
 
 &gpiote {

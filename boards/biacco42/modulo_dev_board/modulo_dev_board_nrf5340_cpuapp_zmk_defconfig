@@ -10,10 +10,6 @@ CONFIG_BUILD_OUTPUT_UF2=y
 CONFIG_ZMK_USB=y
 CONFIG_ZMK_BLE=y
 
-# Battery measurement is not supported yet: ZMK's voltage divider driver waits
-# 10 ms after switching the divider on, but this board needs about 60 ms.
-CONFIG_ZMK_BATTERY_REPORTING=n
-
 # The on-board WS2812B is powered from 3V3 directly; there is no switchable
 # external power. A keyboard that adds one can set this back to y.
 CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n

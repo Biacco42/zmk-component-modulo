@@ -17,6 +17,7 @@
 	chosen {
 		zephyr,boot-mode = &boot_retention;
 		zmk,magic-boot-mode = &abl_boot_retention;
+		zmk,battery = &modulo_battery;
 	};
 
 	magic_mapper {
