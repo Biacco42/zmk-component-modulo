@@ -1,0 +1,2 @@
+# Vendor prefixes used by this module's devicetree bindings and boards.
+biacco42	Biacco42

@@ -1,0 +1,69 @@
+/*
+ * Edge pads of the modulo dev board Rev 0.3, as GPIO nexus nodes (the "modulo"
+ * interconnect). Shields refer to a pad by its edge and number, e.g. pad B2 is
+ * <&modulo_b 2 GPIO_ACTIVE_HIGH>, so that they follow the pad positions on the
+ * keyboard PCB rather than the GPIO numbers behind them.
+ *
+ * Pads without a GPIO (RESET, GND, 3V3, BAT+) have no entry.
+ * Generated from the pin data of the modulo dev board user guide 1.1
+ * (2026-10-30, checked against the PCB nets).
+ */
+
+/ {
+	modulo_l: connector_l {
+		compatible = "biacco42,modulo-pads";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map
+			  /* L1: NRESET (no GPIO) */
+			= <2 0 &gpio0 24 0>	/* L2: P0.24 */
+			, <3 0 &gpio0 18 0>	/* L3: P0.18 */
+			, <4 0 &gpio0 7 0>	/* L4: P0.07, AIN3 */
+			, <5 0 &gpio1 5 0>	/* L5: P1.05 */
+			;
+	};
+};
+
+/ {
+	modulo_b: connector_b {
+		compatible = "biacco42,modulo-pads";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map
+			  /* B1: GND (no GPIO) */
+			= <2 0 &gpio0 17 0>	/* B2: P0.17 */
+			, <3 0 &gpio0 16 0>	/* B3: P0.16 */
+			, <4 0 &gpio0 14 0>	/* B4: P0.14 */
+			, <5 0 &gpio0 8 0>	/* B5: P0.08 */
+			, <6 0 &gpio1 3 0>	/* B6: P1.03 */
+			, <7 0 &gpio1 2 0>	/* B7: P1.02 */
+			, <8 0 &gpio0 6 0>	/* B8: P0.06, AIN2 */
+			, <9 0 &gpio0 4 0>	/* B9: P0.04, AIN0 */
+			, <10 0 &gpio1 0 0>	/* B10: P1.00 */
+			, <11 0 &gpio1 15 0>	/* B11: P1.15 */
+			, <12 0 &gpio1 14 0>	/* B12: P1.14 */
+			, <13 0 &gpio1 13 0>	/* B13: P1.13 */
+			  /* B14: 3V3 (no GPIO) */
+			  /* B15: GND (no GPIO) */
+			;
+	};
+};
+
+/ {
+	modulo_r: connector_r {
+		compatible = "biacco42,modulo-pads";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map
+			= <1 0 &gpio0 29 0>	/* R1: P0.29 */
+			, <2 0 &gpio1 7 0>	/* R2: P1.07 */
+			  /* R3: GND (no GPIO) */
+			, <4 0 &gpio1 9 0>	/* R4: P1.09 */
+			, <5 0 &gpio0 11 0>	/* R5: P0.11 */
+			  /* R6: BAT_IN (no GPIO) */
+			;
+	};
+};

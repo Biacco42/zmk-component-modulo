@@ -1,0 +1,7 @@
+if SHIELD_MODULO_TEST_2X2
+
+config ZMK_KEYBOARD_NAME
+	string
+	default "modulo test 2x2"
+
+endif

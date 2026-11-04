@@ -1,0 +1,34 @@
+# The BT_HCI_IPC / HEAP_MEM_POOL_ADD_SIZE_BOARD defaults are derived from
+# Zephyr boards/nordic/nrf5340dk (Copyright (c) Nordic Semiconductor ASA,
+# SPDX-License-Identifier: Apache-2.0).
+
+if BOARD_MODULO_DEV_BOARD
+
+# UF2 output for the nrf5340-uf2-bootloader: one family ID for both cores, and
+# absolute addresses (flash base + code partition offset), so that net core
+# images land at 0x01004000. Both options must be enabled together.
+if BUILD_OUTPUT_UF2
+
+config BUILD_OUTPUT_UF2_FAMILY_ID
+	default "0xf795f387"
+
+config BUILD_OUTPUT_UF2_USE_FLASH_BASE
+	default y
+
+config BUILD_OUTPUT_UF2_USE_FLASH_OFFSET
+	default y
+
+endif # BUILD_OUTPUT_UF2
+
+if BOARD_MODULO_DEV_BOARD_NRF5340_CPUAPP || BOARD_MODULO_DEV_BOARD_NRF5340_CPUAPP_ZMK
+
+config BT_HCI_IPC
+	default y if BT
+
+config HEAP_MEM_POOL_ADD_SIZE_BOARD
+	int
+	default 4096 if BT_HCI_IPC
+
+endif # BOARD_MODULO_DEV_BOARD_NRF5340_CPUAPP || BOARD_MODULO_DEV_BOARD_NRF5340_CPUAPP_ZMK
+
+endif # BOARD_MODULO_DEV_BOARD

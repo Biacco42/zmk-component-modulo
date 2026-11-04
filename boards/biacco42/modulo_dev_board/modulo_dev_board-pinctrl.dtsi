@@ -1,0 +1,23 @@
+/*
+ * On-board pins of the modulo dev board. The edge pads are free for the
+ * keyboard; any of them can be routed to a serial peripheral (PSEL).
+ */
+
+&pinctrl {
+	/* WS2812B DIN (P0.23, through 47 Ohm). */
+	spi4_default: spi4_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_MOSI, 0, 23)>;
+		};
+	};
+
+	/*
+	 * No low-power-enable: the DIN has no pull-down, so the pin must keep
+	 * driving low when the SPI is suspended.
+	 */
+	spi4_sleep: spi4_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_MOSI, 0, 23)>;
+		};
+	};
+};

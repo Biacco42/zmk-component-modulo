@@ -1,0 +1,13 @@
+file_format: "1"
+id: modulo_dev_board/nrf5340/cpuapp/zmk
+name: modulo dev board
+type: board
+arch: arm
+outputs:
+  - usb
+  - ble
+url: https://github.com/Biacco42/zmk-component-modulo
+exposes: [modulo]
+revisions:
+  - "0.3.0"
+default_revision: "0.3.0"

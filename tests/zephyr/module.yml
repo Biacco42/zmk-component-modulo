@@ -1,0 +1,6 @@
+# Test shields for this module, kept out of the module's own board root so
+# that they are not offered to keyboards. Add with -m tests (scripts/build-uf2.sh).
+name: zmk-component-modulo-tests
+build:
+  settings:
+    board_root: .

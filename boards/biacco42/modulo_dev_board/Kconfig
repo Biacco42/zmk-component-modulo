@@ -1,0 +1,24 @@
+# The DOMAIN_* defaults are derived from Zephyr boards/raytac/mdbt53_db_40
+# (Copyright (c) 2019 - 2021 Nordic Semiconductor ASA, SPDX-License-Identifier: Apache-2.0).
+
+if BOARD_MODULO_DEV_BOARD_NRF5340_CPUAPP || BOARD_MODULO_DEV_BOARD_NRF5340_CPUAPP_ZMK
+
+config DOMAIN_CPUNET_BOARD
+	string
+	default "modulo_dev_board/nrf5340/cpunet"
+	help
+	  The board used for the network core when an application is built
+	  together with an image for it (e.g. hci_ipc).
+
+endif
+
+if BOARD_MODULO_DEV_BOARD_NRF5340_CPUNET
+
+config DOMAIN_CPUAPP_BOARD
+	string
+	default "modulo_dev_board/nrf5340/cpuapp"
+	help
+	  The board used for the application core when an application is built
+	  together with an image for it.
+
+endif

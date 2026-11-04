@@ -1,0 +1,142 @@
+/*
+ * Common devicetree for the application core of the modulo dev board
+ * (Rev 0.3), using the memory layout of the nrf5340-uf2-bootloader
+ * specification (section 2).
+ *
+ * Only what is on the board itself is described here: the regulators, the
+ * 32.768 kHz crystal, USB and the WS2812B RGB LED. Key matrices and other
+ * keyboard parts belong in shields, which use the edge pads through the
+ * modulo_l / modulo_b / modulo_r nexus nodes (modulo_dev_board_pads.dtsi).
+ *
+ * The hardware facts come from the modulo dev board user guide 1.1
+ * (schematic Draft 0.5).
+ */
+
+#include <dt-bindings/led/led.h>
+#include "modulo_dev_board-pinctrl.dtsi"
+#include "modulo_dev_board_pads.dtsi"
+
+/ {
+	chosen {
+		zephyr,sram = &sram0_image;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &code_partition;
+		zephyr,bt-hci = &bt_hci_ipc0;
+	};
+
+	aliases {
+		led-strip = &onboard_rgb;
+		watchdog0 = &wdt0;
+	};
+
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		/* Mailbox between the app core and net core bootloaders. */
+		sram0_mailbox: memory@20000000 {
+			reg = <0x20000000 DT_SIZE_K(8)>;
+		};
+
+		sram0_image: image@20002000 {
+			reg = <0x20002000 DT_SIZE_K(440)>;
+		};
+	};
+};
+
+/*
+ * DC/DC inductors (10 uH) are fitted on DCC-DECR (VREGMAIN) and DCCD-DECD
+ * (VREGRADIO). DCCH has no inductor and VDDH is tied to VDD (normal voltage
+ * mode): VREGH must stay disabled.
+ */
+&vregmain {
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
+
+&vregradio {
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
+
+/* Y1 (ABS06, CL 7 pF) on P0.00/P0.01 has no external load capacitors. */
+&lfxo {
+	load-capacitors = "internal";
+	load-capacitance-picofarad = <7>;
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+zephyr_udc0: &usbd {
+	compatible = "nordic,nrf-usbd";
+	status = "okay";
+};
+
+/*
+ * WS2812B-2020-V6 (one LED, GRB, DOUT not connected) on SPIM4, which does not
+ * share its ID with the serial peripherals 0-3, so these stay free for the
+ * keyboard. 4 MHz: 0.75 us high for a 1, 0.25 us for a 0. The LED needs at
+ * least 280 us low to latch.
+ */
+&spi4 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	pinctrl-0 = <&spi4_default>;
+	pinctrl-1 = <&spi4_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	onboard_rgb: ws2812@0 {
+		compatible = "worldsemi,ws2812-spi";
+		reg = <0>;
+		spi-max-frequency = <4000000>;
+		chain-length = <1>;
+		spi-one-frame = <0x70>;
+		spi-zero-frame = <0x40>;
+		reset-delay = <300>;
+		color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
+	};
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		/* App core bootloader (ABL). Not writable by the application. */
+		boot_partition: partition@0 {
+			label = "abl";
+			reg = <0x00000000 0x00010000>;
+			read-only;
+		};
+
+		/* Application region 0x00010000-0x000BFFFF: code + settings storage. */
+		code_partition: partition@10000 {
+			label = "app";
+			reg = <0x00010000 0x000a8000>;
+		};
+
+		storage_partition: partition@b8000 {
+			label = "storage";
+			reg = <0x000b8000 0x00008000>;
+		};
+
+		/* Staging area used by the bootloaders (header + image). */
+		staging_partition: partition@c0000 {
+			label = "staging";
+			reg = <0x000c0000 0x00040000>;
+		};
+	};
+};
+
+/* Last 64 kB of app core SRAM, shared with the net core for IPC. */
+#include <common/nordic/nrf5340_shared_sram_partition.dtsi>

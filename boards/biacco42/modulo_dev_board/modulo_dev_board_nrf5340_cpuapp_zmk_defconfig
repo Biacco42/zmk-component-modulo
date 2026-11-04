@@ -1,0 +1,37 @@
+CONFIG_ARM_MPU=y
+CONFIG_HW_STACK_PROTECTION=y
+CONFIG_ARM_TRUSTZONE_M=y
+CONFIG_GPIO=y
+
+# Link into the application region (0x00010000) and output UF2 for the ABL
+CONFIG_USE_DT_CODE_PARTITION=y
+CONFIG_BUILD_OUTPUT_UF2=y
+
+CONFIG_ZMK_USB=y
+CONFIG_ZMK_BLE=y
+
+# Battery measurement is not supported yet: ZMK's voltage divider driver waits
+# 10 ms after switching the divider on, but this board needs about 60 ms.
+CONFIG_ZMK_BATTERY_REPORTING=n
+
+# The on-board WS2812B is powered from 3V3 directly; there is no switchable
+# external power. A keyboard that adds one can set this back to y.
+CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n
+
+# Settings support
+CONFIG_MPU_ALLOW_FLASH_WRITE=y
+CONFIG_NVS=y
+CONFIG_SETTINGS_NVS=y
+CONFIG_FLASH=y
+CONFIG_FLASH_PAGE_LAYOUT=y
+CONFIG_FLASH_MAP=y
+
+# The default main and BLE stack sizes are too small for the HCI IPC transport
+CONFIG_MAIN_STACK_SIZE=2048
+CONFIG_ZMK_BLE_THREAD_STACK_SIZE=1024
+
+# Bootloader entry: the ABL accepts the Adafruit nRF52 magic (0x57) in GPREGRET[0]
+CONFIG_RETAINED_MEM=y
+CONFIG_RETENTION=y
+CONFIG_RETENTION_BOOT_MODE=y
+CONFIG_ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52=y

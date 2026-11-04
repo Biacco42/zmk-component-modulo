@@ -1,0 +1,18 @@
+file_format: "1"
+id: modulo
+name: modulo
+type: interconnect
+url: https://github.com/Biacco42/zmk-component-modulo
+manufacturer: Biacco42
+description: |
+  The castellated edge pads of the modulo dev board (Rev 0.3, 40.64 x 17.78 mm):
+  20 GPIOs, 3 GND, 3V3 out, BAT+ in and RESET on the left (L1-L5), bottom
+  (B1-B15) and right (R1-R6) edges. Any GPIO can be routed to I2C, SPI, UART
+  or PWM; serial peripherals 0-3 are free (the on-board RGB LED uses SPIM4).
+node_labels:
+  gpio: modulo_b
+design_guideline: |
+  ZMK refers to a pad by its edge and number, as in the user guide: pad L2 is
+  `&modulo_l 2`, pad B2 is `&modulo_b 2` and pad R1 is `&modulo_r 1`. There is
+  no fixed I2C, SPI or UART: enable the peripheral in the shield and assign
+  its pins with pinctrl.

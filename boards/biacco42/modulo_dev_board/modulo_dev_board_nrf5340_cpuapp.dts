@@ -1,0 +1,16 @@
+/*
+ * Application core, for plain Zephyr applications and samples.
+ *
+ * The board has no UART pins and its SWD pads are hidden once it is
+ * soldered to a keyboard: use USB for a console, e.g. with the
+ * cdc-acm-console snippet (west build -S cdc-acm-console ...).
+ */
+
+/dts-v1/;
+#include <nordic/nrf5340_cpuapp_qkaa.dtsi>
+#include "modulo_dev_board_nrf5340_cpuapp_common.dtsi"
+
+/ {
+	model = "modulo dev board Application";
+	compatible = "biacco42,modulo-dev-board-nrf5340-cpuapp";
+};
