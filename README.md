@@ -10,13 +10,16 @@ modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://z
 
 ```
 .
+├── .github/workflows/
+│   ├── build-user-config.yml        # キーボードの zmk-config から呼ぶ、ビルド用のワークフロー
+│   └── test.yml                     # このリポジトリの CI
 ├── boards/
 │   ├── biacco42/modulo_dev_board/   # ボード定義
 │   └── interconnects/modulo/        # 外周パッド（インターコネクト）の説明（ZMK のメタデータ）
 ├── drivers/sensor/modulo_battery/   # 電池の計測とカットオフ
 ├── dts/bindings/                    # 外周パッドのネクサスノードと電池のバインディング
 ├── scripts/build-uf2.sh             # ZMK と BLE コントローラをビルドして 1 つの UF2 にまとめる
-├── tests/                           # 動作確認用のシールドと、電池の計算のテスト（キーボードには使わない）
+├── tests/                           # 動作確認用のシールドと CI のビルド設定、電池の計算のテスト（キーボードには使わない）
 └── zephyr/module.yml
 ```
 
@@ -130,6 +133,28 @@ manifest:
 
 modulo dev board には、app core の ZMK と net core の BLE コントローラ（Zephyr の `hci_ipc`）をまとめた 1 つの UF2 を書き込みます。ブートローダだけの基板に ZMK だけの UF2 を書くと、BLE コントローラがないので Bluetooth が動きません。BLE コントローラはビルド済みのものを使わず、ZMK と同じ Zephyr から毎回ビルドします。
 
+### GitHub Actions
+
+キーボードの zmk-config の `.github/workflows/build.yml` で、ZMK のワークフローの代わりに、このモジュールのワークフローを呼びます。入力と `build.yaml` の書き方は ZMK のものと同じです。
+
+```yaml
+name: Build ZMK firmware
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@main
+```
+
+- `build.yaml` の `board` が `modulo_dev_board` のものは、BLE コントローラもビルドして、両方をまとめた UF2 だけを出力します（例: `<シールド>-modulo_dev_board_nrf5340_cpuapp_zmk-zmk.uf2`）。名前は ZMK と同じ決め方で、`artifact-name` で変えられます。
+- ほかのボード（ドングルなど）は、ZMK のワークフローと同じようにビルドします。
+- ワークフローの版（`@main`）と、`config/west.yml` に書いたこのモジュールの `revision` はそろえてください。
+- このリポジトリが公開されるまでは、ほかのリポジトリの CI からは使えません（west が非公開のモジュールを取得できないため）。
+
+このリポジトリの CI（`test.yml`）は、プルリクエストのたびに、電池の計算のテストと、動作確認用のシールドのビルドを、このワークフローで行います。
+
+### ローカル（dev container）
+
 ZMK の dev container の中で:
 
 ```sh
@@ -164,7 +189,6 @@ west flash -r uf2   # MODULOBOOT ドライブにコピー（Board-ID で基板�
 ## まだできないこと
 
 - **電池の実機での確認**: 計測の値、カットオフ、カットオフ後の起動のしかた（キー入力や USB の接続で起きるか）は、Rev 0.3 の実機でまだ確かめていません。電池 1 本で残量が減ったときに LED を暗くする処理もありません。
-- **GitHub Actions でのビルド**: ZMK 標準のワークフローは ZMK だけの UF2 しか作らないので、`hci_ipc` をまとめるワークフローを用意する予定です。今はローカルの dev container でビルドします。
 - ビルドすると ZMK 本体から `warning: Deprecated symbol KSCAN is enabled.` が出ますが、ZMK の `main` で共通の警告で、このボード定義のものではありません。
 
 ## ブートローダとの取り決め

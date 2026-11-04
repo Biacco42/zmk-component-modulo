@@ -26,7 +26,6 @@ OUT="$PWD/build"
 CONFIG=
 SHIELDS=()
 MODULES=("$MODULE")
-UF2_FAMILY_ID=0xf795f387
 
 usage() {
 	sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
@@ -59,7 +58,7 @@ UF2CONV="$ZMK_WORKSPACE/zephyr/scripts/build/uf2conv.py"
 
 echo "==> hci_ipc ($NET_BOARD)"
 (cd "$ZMK_WORKSPACE" && west build -p auto -d "$OUT/hci_ipc" -b "$NET_BOARD" \
-	zephyr/samples/bluetooth/hci_ipc -- -DBOARD_ROOT="$MODULE")
+	zephyr/samples/bluetooth/hci_ipc -- -DZEPHYR_EXTRA_MODULES="$MODULE")
 
 for shield in "${SHIELDS[@]}"; do
 	echo "==> ZMK $shield ($BOARD)"
@@ -69,9 +68,13 @@ for shield in "${SHIELDS[@]}"; do
 		"${cmake_args[@]}" "$@")
 
 	# mergehex.py fails if the two images overlap; uf2conv.py numbers the
-	# blocks through the whole file, as the bootloader requires.
+	# blocks through the whole file, as the bootloader requires. The family
+	# ID is the board's (Kconfig.defconfig), as in ZMK's own zmk.uf2.
+	family_id="$(sed -n 's/^CONFIG_BUILD_OUTPUT_UF2_FAMILY_ID="\(.*\)"$/\1/p' \
+		"$OUT/$shield/zephyr/.config")"
+	[ -n "$family_id" ] || { echo "no UF2 family ID in the ZMK build" >&2; exit 1; }
 	python3 "$MERGEHEX" -o "$OUT/$shield/app-net.hex" \
 		"$OUT/$shield/zephyr/zmk.hex" "$OUT/hci_ipc/zephyr/zephyr.hex"
-	python3 "$UF2CONV" -c -f "$UF2_FAMILY_ID" -o "$OUT/$shield.uf2" "$OUT/$shield/app-net.hex"
+	python3 "$UF2CONV" -c -f "$family_id" -o "$OUT/$shield.uf2" "$OUT/$shield/app-net.hex"
 	echo "==> $OUT/$shield.uf2"
 done

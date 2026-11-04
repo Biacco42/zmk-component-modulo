@@ -1,0 +1,5 @@
+# Build matrix for this module's own CI (.github/workflows/test.yml), in the
+# format of ZMK's build.yaml.
+include:
+  - board: modulo_dev_board/nrf5340/cpuapp/zmk
+    shield: modulo_test_2x2
