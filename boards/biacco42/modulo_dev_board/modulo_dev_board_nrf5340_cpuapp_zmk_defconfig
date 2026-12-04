@@ -10,8 +10,8 @@ CONFIG_BUILD_OUTPUT_UF2=y
 CONFIG_ZMK_USB=y
 CONFIG_ZMK_BLE=y
 
-# The on-board WS2812B is powered from 3V3 directly; there is no switchable
-# external power. A keyboard that adds one can set this back to y.
+# For a keyboard with its own underglow: the board has no switchable external
+# power. A keyboard that adds one can set this back to y.
 CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n
 
 # Settings support

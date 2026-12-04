@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Status indicator of the modulo dev board, on its on-board RGB LED.
+
+  The LED shows the state of ZMK (startup, Bluetooth connection, low
+  battery) and belongs to this node only: it cannot be used as the
+  zmk,underglow of a keyboard. The board defines this node, enabled.
+
+compatible: "biacco42,modulo-indicator"
+
+include: base.yaml
+
+properties:
+  led-strip:
+    type: phandle
+    required: true
+    description: The LED strip device of the on-board LED.

@@ -2,8 +2,9 @@
 
 modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://zmk.dev/) 用のボード定義です。ZMK のモジュールとして、キーボードの zmk-config から使います。
 
+- バージョン: 1.0.0
 - 対象: modulo dev board Rev 0.3
-- 状態: ビルドだけ確認済みです。Rev 0.3 の実機ではまだ確かめていません（基板の到着待ち）。
+- 状態: Rev 0.3 の実機で、USB と BLE でのキー入力、RGB LED、ブートローダへの入り方、単3電池 1 本と 2 本での起動を確認しました。電池の残量の値とカットオフは、まだ確かめていません。
 - ZMK の `main`（Zephyr 4.1、Hardware Model v2）が必要です。ZMK v0.3 以前（Zephyr 3.5）では使えません。
 
 ## 中身
@@ -16,8 +17,9 @@ modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://z
 ├── boards/
 │   ├── biacco42/modulo_dev_board/   # ボード定義
 │   └── interconnects/modulo/        # 外周パッド（インターコネクト）の説明（ZMK のメタデータ）
+├── drivers/led/modulo_indicator/    # 基板の RGB LED での状態表示
 ├── drivers/sensor/modulo_battery/   # 電池の計測とカットオフ
-├── dts/bindings/                    # 外周パッドのネクサスノードと電池のバインディング
+├── dts/bindings/                    # 外周パッドのネクサスノード、電池、状態表示のバインディング
 ├── scripts/build-uf2.sh             # ZMK と BLE コントローラをビルドして 1 つの UF2 にまとめる
 ├── tests/                           # 動作確認用のシールドと CI のビルド設定、電池の計算のテスト（キーボードには使わない）
 └── zephyr/module.yml
@@ -56,17 +58,22 @@ row-gpios = <&modulo_l 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;  /* パッド L2 
 
 ## 基板の RGB LED
 
-WS2812B（1 個、P0.23）を SPIM4 で駆動するノード `onboard_rgb` があります（エイリアス `led-strip`）。ZMK のアンダーグローとして使う場合は、シールドか設定で次のようにします。
+基板の RGB LED（WS2812B、1 個）は、ZMK の状態を表示する専用の LED です。キーでは操作できません。
 
-```dts
-/ { chosen { zmk,underglow = &onboard_rgb; }; };
-```
+| 状態 | 表示 |
+|---|---|
+| 起動したとき | 白で数秒点灯 |
+| Bluetooth の接続待ち | 水色で点滅（つながるまで続く） |
+| Bluetooth がつながったとき | 水色で数秒点灯 |
+| 電池の残量が 20% 未満のとき（USB につないでいないとき） | オレンジで 30 秒ごとに 1 回点灯 |
 
-```
-CONFIG_ZMK_RGB_UNDERGLOW=y
-```
+- どの表示も、明るさが滑らかに変わります。それ以外のときは消灯します。
+- USB で使っている間は、接続待ちの点滅をしません。`&out OUT_BLE` などで出力先に Bluetooth を選ぶと点滅します。
+- 分割キーボードで、ホストにつながらない側は、もう片方との接続を表示します。
+- 接続待ちの点滅は電池を使います。電池で使うキーボードでは `CONFIG_ZMK_SLEEP=y` をおすすめします。しばらくキーを押さないとスリープに入り、LED も消えます。
+- 明るさは `CONFIG_MODULO_INDICATOR_BRIGHTNESS`（%、既定は 100）、電池の表示を始める残量は `CONFIG_MODULO_INDICATOR_BATTERY_LOW`（%、既定は 20）で変えられます。
 
-LED の電源は 3V3 に直結なので、外部電源の制御（`ext-power`）はありません。ボード定義で `CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n` にしてあります。
+この LED（`onboard_rgb`）を `zmk,underglow` に指定すると、ビルドエラーになります。キーボードに別の LED を載せれば、ZMK のアンダーグローはその LED で使えます。基板には外部電源の制御（`ext-power`）がないので、ボード定義で `CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n` にしてあります。
 
 ## 電池
 
@@ -124,7 +131,7 @@ manifest:
       import: app/west.yml
     - name: zmk-component-modulo
       remote: biacco42
-      revision: main
+      revision: v1.0.0
   self:
     path: config
 ```
@@ -143,12 +150,12 @@ on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
-    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@main
+    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@v1.0.0
 ```
 
 - `build.yaml` の `board` が `modulo_dev_board` のものは、BLE コントローラもビルドして、両方をまとめた UF2 だけを出力します（例: `<シールド>-modulo_dev_board_nrf5340_cpuapp_zmk-zmk.uf2`）。名前は ZMK と同じ決め方で、`artifact-name` で変えられます。
 - ほかのボード（ドングルなど）は、ZMK のワークフローと同じようにビルドします。
-- ワークフローの版（`@main`）と、`config/west.yml` に書いたこのモジュールの `revision` はそろえてください。
+- ワークフローの版（`@v1.0.0`）と、`config/west.yml` に書いたこのモジュールの `revision` はそろえてください。
 - このリポジトリが公開されるまでは、ほかのリポジトリの CI からは使えません（west が非公開のモジュールを取得できないため）。
 
 このリポジトリの CI（`test.yml`）は、プルリクエストのたびに、電池の計算のテストと、動作確認用のシールドのビルドを、このワークフローで行います。
@@ -172,6 +179,8 @@ ZMK の dev container の中で:
 cd /workspaces/zmk-modules/zmk-component-modulo
 scripts/build-uf2.sh -s modulo_test_2x2 -m tests
 ```
+
+起動すると、基板の LED が数秒間、白く点灯します。
 
 ### Zephyr のサンプル
 
