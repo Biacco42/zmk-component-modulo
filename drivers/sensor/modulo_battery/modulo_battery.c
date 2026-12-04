@@ -38,6 +38,7 @@
 #include <hal/nrf_usbreg.h>
 
 #include "modulo_battery_level.h"
+#include "modulo_indicator.h"
 
 LOG_MODULE_REGISTER(modulo_battery, CONFIG_SENSOR_LOG_LEVEL);
 
@@ -123,6 +124,13 @@ static void cut_off(const struct device *dev, int32_t mv, bool at_boot)
 		LOG_ERR("A battery is fitted (%d mV), but the shield sets no cutoff-millivolt: "
 			"powering off", mv);
 	}
+
+#if IS_ENABLED(CONFIG_MODULO_INDICATOR)
+	/* At boot, the bootloader has left the LED off. */
+	if (!at_boot) {
+		modulo_indicator_off();
+	}
+#endif
 
 	/*
 	 * At run time, ZMK's soft off suspends the devices and arms its wakeup

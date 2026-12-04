@@ -20,6 +20,12 @@
 		zmk,battery = &modulo_battery;
 	};
 
+	/* The on-board RGB LED shows the state of ZMK; keymaps cannot control it. */
+	modulo_indicator: indicator {
+		compatible = "biacco42,modulo-indicator";
+		led-strip = <&onboard_rgb>;
+	};
+
 	magic_mapper {
 		compatible = "zmk,bootmode-to-magic-mapper";
 		status = "okay";
