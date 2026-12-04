@@ -2,8 +2,9 @@
 
 modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://zmk.dev/) 用のボード定義です。ZMK のモジュールとして、キーボードの zmk-config から使います。
 
+- バージョン: 1.0.0
 - 対象: modulo dev board Rev 0.3
-- 状態: Rev 0.3 の実機で、USB と BLE でのキー入力、RGB LED、ブートローダへの入り方を確認しました。電池の動作はまだ確かめていません。
+- 状態: Rev 0.3 の実機で、USB と BLE でのキー入力、RGB LED、ブートローダへの入り方、単3電池 1 本と 2 本での起動を確認しました。電池の残量の値とカットオフは、まだ確かめていません。
 - ZMK の `main`（Zephyr 4.1、Hardware Model v2）が必要です。ZMK v0.3 以前（Zephyr 3.5）では使えません。
 
 ## 中身
@@ -127,7 +128,7 @@ manifest:
       import: app/west.yml
     - name: zmk-component-modulo
       remote: biacco42
-      revision: main
+      revision: v1.0.0
   self:
     path: config
 ```
@@ -146,12 +147,12 @@ on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
-    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@main
+    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@v1.0.0
 ```
 
 - `build.yaml` の `board` が `modulo_dev_board` のものは、BLE コントローラもビルドして、両方をまとめた UF2 だけを出力します（例: `<シールド>-modulo_dev_board_nrf5340_cpuapp_zmk-zmk.uf2`）。名前は ZMK と同じ決め方で、`artifact-name` で変えられます。
 - ほかのボード（ドングルなど）は、ZMK のワークフローと同じようにビルドします。
-- ワークフローの版（`@main`）と、`config/west.yml` に書いたこのモジュールの `revision` はそろえてください。
+- ワークフローの版（`@v1.0.0`）と、`config/west.yml` に書いたこのモジュールの `revision` はそろえてください。
 - このリポジトリが公開されるまでは、ほかのリポジトリの CI からは使えません（west が非公開のモジュールを取得できないため）。
 
 このリポジトリの CI（`test.yml`）は、プルリクエストのたびに、電池の計算のテストと、動作確認用のシールドのビルドを、このワークフローで行います。
