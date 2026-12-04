@@ -9,5 +9,5 @@ outputs:
 url: https://github.com/Biacco42/zmk-component-modulo
 exposes: [modulo]
 revisions:
-  - "0.3.0"
-default_revision: "0.3.0"
+  - "1.0.0"
+default_revision: "1.0.0"

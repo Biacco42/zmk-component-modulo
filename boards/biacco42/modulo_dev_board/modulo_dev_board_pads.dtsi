@@ -1,5 +1,5 @@
 /*
- * Edge pads of the modulo dev board Rev 0.3, as GPIO nexus nodes (the "modulo"
+ * Edge pads of the modulo dev board Rev 1.0, as GPIO nexus nodes (the "modulo"
  * interconnect). Shields refer to a pad by its edge and number, e.g. pad B2 is
  * <&modulo_b 2 GPIO_ACTIVE_HIGH>, so that they follow the pad positions on the
  * keyboard PCB rather than the GPIO numbers behind them.

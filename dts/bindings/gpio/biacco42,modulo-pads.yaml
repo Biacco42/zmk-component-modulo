@@ -2,7 +2,7 @@
 
 description: |
   GPIO pins on one edge of the modulo interconnect: the castellated edge pads
-  of the modulo dev board (Rev 0.3, 40.64 x 17.78 mm).
+  of the modulo dev board (Rev 1.0, 40.64 x 17.78 mm).
 
   There is one nexus node per edge, and the parent pin number is the pad
   number on that edge, as named in the board's user guide:
