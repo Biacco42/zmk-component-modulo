@@ -64,7 +64,10 @@ WS2812B（1 個、P0.23）を SPIM4 で駆動するノード `onboard_rgb` が�
 
 ```
 CONFIG_ZMK_RGB_UNDERGLOW=y
+CONFIG_ZMK_RGB_UNDERGLOW_SAT_START=0
 ```
+
+2 行目は、起動直後の色を白にする設定です。ZMK の既定は赤で、ブートローダのエラー表示と紛らわしいので、白をおすすめします。ZMK は LED の状態を保存するので、キーで LED を操作したことのある基板では、保存された色が優先されます（ZMK の `settings_reset` で消せます。BLE のペアリングも消えます）。
 
 LED の電源は 3V3 に直結なので、外部電源の制御（`ext-power`）はありません。ボード定義で `CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n` にしてあります。
 
@@ -173,7 +176,7 @@ cd /workspaces/zmk-modules/zmk-component-modulo
 scripts/build-uf2.sh -s modulo_test_2x2 -m tests
 ```
 
-起動すると、基板の LED が赤く点灯します。ZMK のアンダーグローの初期色で、エラーではありません（ブートローダのエラーは赤の素早い点滅です）。
+起動すると、基板の LED が白く点灯します。
 
 ### Zephyr のサンプル
 
