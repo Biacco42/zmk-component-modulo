@@ -3,7 +3,7 @@
 modulo dev board（Raytac MDBT53-1M／nRF5340）の、Zephyr と [ZMK](https://zmk.dev/) 用のボード定義です。ZMK のモジュールとして、キーボードの zmk-config から使います。
 
 - 対象: modulo dev board Rev 0.3
-- 状態: ビルドだけ確認済みです。Rev 0.3 の実機ではまだ確かめていません（基板の到着待ち）。
+- 状態: Rev 0.3 の実機で、USB と BLE でのキー入力、RGB LED、ブートローダへの入り方を確認しました。電池の動作はまだ確かめていません。
 - ZMK の `main`（Zephyr 4.1、Hardware Model v2）が必要です。ZMK v0.3 以前（Zephyr 3.5）では使えません。
 
 ## 中身
@@ -172,6 +172,8 @@ ZMK の dev container の中で:
 cd /workspaces/zmk-modules/zmk-component-modulo
 scripts/build-uf2.sh -s modulo_test_2x2 -m tests
 ```
+
+起動すると、基板の LED が赤く点灯します。ZMK のアンダーグローの初期色で、エラーではありません（ブートローダのエラーは赤の素早い点滅です）。
 
 ### Zephyr のサンプル
 
