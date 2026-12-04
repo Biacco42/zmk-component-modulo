@@ -83,15 +83,15 @@ I2C、SPI、UART は 0〜3 番を使えます。同じ番号のものは同時�
 
 ```dts
 &modulo_battery {
-	full-millivolt = <3000>;
+	full-millivolt = <2600>;
 	cutoff-millivolt = <2000>;
 };
 ```
 
 | 電池（ニッケル水素・アルカリ） | `full-millivolt` | `cutoff-millivolt` |
 |---|---|---|
-| 単3形 1 本 | 1500 | 1000 |
-| 単3形 2 本直列 | 3000 | 2000 |
+| 単3形 1 本 | 1300 | 1000 |
+| 単3形 2 本直列 | 2600 | 2000 |
 
 - 残量は、`cutoff-millivolt` を 0%、`full-millivolt` を 100% として計算した目安です。
 - `cutoff-millivolt` を下回ると、過放電を防ぐために電源が切れます。切れたあとも電池をわずかに使うので、電池を外すか交換してください。

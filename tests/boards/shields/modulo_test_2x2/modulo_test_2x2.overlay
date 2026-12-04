@@ -61,10 +61,10 @@
 
 /*
  * Battery: two AA cells (NiMH or alkaline) in series, + on R6 (BAT+) and -
- * on GND. 1.5 V per cell is 100 %, 1.0 V per cell is the cutoff. With one
+ * on GND. 1.3 V per cell is 100 %, 1.0 V per cell is the cutoff. With one
  * cell, these values cut the board off at once unless USB is connected.
  */
 &modulo_battery {
-	full-millivolt = <3000>;
+	full-millivolt = <2600>;
 	cutoff-millivolt = <2000>;
 };

@@ -15,7 +15,7 @@ description: |
   example, two AA cells:
 
     &modulo_battery {
-        full-millivolt = <3000>;
+        full-millivolt = <2600>;
         cutoff-millivolt = <2000>;
     };
 
@@ -63,7 +63,7 @@ properties:
   full-millivolt:
     type: int
     description: |
-      Battery voltage reported as 100 %, e.g. 1500 mV per cell. Set together
+      Battery voltage reported as 100 %, e.g. 1300 mV per cell. Set together
       with cutoff-millivolt.
 
   cutoff-millivolt:
