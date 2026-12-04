@@ -5,7 +5,7 @@ type: interconnect
 url: https://github.com/Biacco42/zmk-component-modulo
 manufacturer: Biacco42
 description: |
-  The castellated edge pads of the modulo dev board (Rev 0.3, 40.64 x 17.78 mm):
+  The castellated edge pads of the modulo dev board (Rev 1.0, 40.64 x 17.78 mm):
   20 GPIOs, 3 GND, 3V3 out, BAT+ in and RESET on the left (L1-L5), bottom
   (B1-B15) and right (R1-R6) edges. Any GPIO can be routed to I2C, SPI, UART
   or PWM; serial peripherals 0-3 are free (the on-board RGB LED uses SPIM4).

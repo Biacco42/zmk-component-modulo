@@ -1,6 +1,6 @@
 /*
  * Common devicetree for the application core of the modulo dev board
- * (Rev 0.3), using the memory layout of the nrf5340-uf2-bootloader
+ * (Rev 1.0), using the memory layout of the nrf5340-uf2-bootloader
  * specification (section 2).
  *
  * Only what is on the board itself is described here: the regulators, the
