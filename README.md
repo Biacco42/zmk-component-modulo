@@ -3,7 +3,7 @@
 modulo dev board を [ZMK](https://zmk.dev/) で使うためのモジュールです。
 
 - 対象: modulo dev board Rev 1.0（ボードのリビジョンは `1.0.0`）
-- ZMK の `main` で使えます。v0.3 以前では使えません。
+- ZMK は、下の `west.yml` の例にあるコミット（2026-11-28 の `main`、Zephyr 4.1）で確認しています。v0.3 以前では使えません。
 
 ## 使い方
 
@@ -21,14 +21,16 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
+      revision: 08a86e6690e06399334f8f52eca558ff12a09fbd
       import: app/west.yml
     - name: zmk-component-modulo
       remote: biacco42
-      revision: v1.0.0
+      revision: v1.0.1
   self:
     path: config
 ```
+
+ZMK の `revision` は `main` にしないでください。ZMK 側の変更で、急にビルドできなくなることがあります。
 
 `build.yaml` で、ボードに `modulo_dev_board/nrf5340/cpuapp/zmk` を指定します。
 
@@ -43,10 +45,10 @@ include:
 ```yaml
 jobs:
   build:
-    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@v1.0.0
+    uses: Biacco42/zmk-component-modulo/.github/workflows/build-user-config.yml@v1.0.1
 ```
 
-バージョンを上げるときは、`west.yml` と `build.yml` の `v1.0.0` を両方とも変えてください。
+バージョンを上げるときは、`west.yml` と `build.yml` の `v1.0.1` を両方とも変えてください。ZMK の `revision` も、そのバージョンの README の例に合わせてください。
 
 ## 書き込み
 
