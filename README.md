@@ -4,6 +4,8 @@ modulo dev board を [ZMK](https://zmk.dev/) で使うためのモジュール�
 
 - 対象: modulo dev board Rev 1.0（ボードのリビジョンは `1.0.0`）
 - ZMK は、下の `west.yml` の例にあるコミット（2026-11-28 の `main`、Zephyr 4.1）で確認しています。v0.3 以前では使えません。
+- [利用ガイド](https://biacco42.github.io/modulo-dev-board-guide/): ピン配置、パッドの寸法図、キーボード基板の設計、電源と電池
+- [販売ページ（BOOTH）](https://biacco42.booth.pm/items/9563781)
 
 ## 使い方
 
