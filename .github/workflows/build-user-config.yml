@@ -88,7 +88,9 @@ jobs:
     runs-on: ubuntu-latest
     if: needs.matrix.outputs.has_valid_build_matrix == 'true'
     container:
-      image: zmkfirmware/zmk-build-arm:stable
+      # Not "stable": it can move to a newer Zephyr together with ZMK's main,
+      # and the ZMK commit in the README needs the Zephyr 4.1 toolchain.
+      image: zmkfirmware/zmk-build-arm:4.1-branch
     needs: matrix
     name: Build
     strategy:

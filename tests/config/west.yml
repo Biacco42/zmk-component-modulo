@@ -1,6 +1,7 @@
 # West manifest for this module's own CI (.github/workflows/test.yml). The
 # module under test is the repository itself, so it is not listed here; the
-# workflow adds it (and tests/) as extra modules.
+# workflow adds it (and tests/) as extra modules. The ZMK commit is the one in
+# the README: change both together.
 manifest:
   remotes:
     - name: zmkfirmware
@@ -8,7 +9,7 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
+      revision: 08a86e6690e06399334f8f52eca558ff12a09fbd
       import: app/west.yml
   self:
     path: config
